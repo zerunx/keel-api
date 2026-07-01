@@ -129,7 +129,6 @@ go generate ./internal/ent
 * [x] Ent ORM
 * [x] 验证类
 * [ ] JWT 双 Token
-* [ ] 文件上传
 * [ ] MinIO
 * [ ] WebSocket
 
