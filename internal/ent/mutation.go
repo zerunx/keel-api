@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"nova-api/internal/ent/messagelog"
 	"nova-api/internal/ent/predicate"
 	"nova-api/internal/ent/user"
 	"nova-api/internal/utils"
@@ -25,1038 +24,8 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeMessageLog = "MessageLog"
-	TypeUser       = "User"
+	TypeUser = "User"
 )
-
-// MessageLogMutation represents an operation that mutates the MessageLog nodes in the graph.
-type MessageLogMutation struct {
-	config
-	op              Op
-	typ             string
-	id              *int64
-	created_at      *utils.DateTime
-	updated_at      *utils.DateTime
-	deleted_at      *utils.DateTime
-	user_id         *int64
-	adduser_id      *int64
-	openid          *string
-	template_id     *string
-	page            *string
-	message_type    *int8
-	addmessage_type *int8
-	status          *int8
-	addstatus       *int8
-	err_code        *int
-	adderr_code     *int
-	err_msg         *string
-	clearedFields   map[string]struct{}
-	done            bool
-	oldValue        func(context.Context) (*MessageLog, error)
-	predicates      []predicate.MessageLog
-}
-
-var _ ent.Mutation = (*MessageLogMutation)(nil)
-
-// messagelogOption allows management of the mutation configuration using functional options.
-type messagelogOption func(*MessageLogMutation)
-
-// newMessageLogMutation creates new mutation for the MessageLog entity.
-func newMessageLogMutation(c config, op Op, opts ...messagelogOption) *MessageLogMutation {
-	m := &MessageLogMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeMessageLog,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withMessageLogID sets the ID field of the mutation.
-func withMessageLogID(id int64) messagelogOption {
-	return func(m *MessageLogMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *MessageLog
-		)
-		m.oldValue = func(ctx context.Context) (*MessageLog, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().MessageLog.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withMessageLog sets the old MessageLog of the mutation.
-func withMessageLog(node *MessageLog) messagelogOption {
-	return func(m *MessageLogMutation) {
-		m.oldValue = func(context.Context) (*MessageLog, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MessageLogMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m MessageLogMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MessageLog entities.
-func (m *MessageLogMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *MessageLogMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *MessageLogMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MessageLog.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *MessageLogMutation) SetCreatedAt(ut utils.DateTime) {
-	m.created_at = &ut
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MessageLogMutation) CreatedAt() (r utils.DateTime, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldCreatedAt(ctx context.Context) (v utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MessageLogMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *MessageLogMutation) SetUpdatedAt(ut utils.DateTime) {
-	m.updated_at = &ut
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MessageLogMutation) UpdatedAt() (r utils.DateTime, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldUpdatedAt(ctx context.Context) (v utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MessageLogMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *MessageLogMutation) SetDeletedAt(ut utils.DateTime) {
-	m.deleted_at = &ut
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *MessageLogMutation) DeletedAt() (r utils.DateTime, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldDeletedAt(ctx context.Context) (v *utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *MessageLogMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[messagelog.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *MessageLogMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[messagelog.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *MessageLogMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, messagelog.FieldDeletedAt)
-}
-
-// SetUserID sets the "user_id" field.
-func (m *MessageLogMutation) SetUserID(i int64) {
-	m.user_id = &i
-	m.adduser_id = nil
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *MessageLogMutation) UserID() (r int64, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldUserID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// AddUserID adds i to the "user_id" field.
-func (m *MessageLogMutation) AddUserID(i int64) {
-	if m.adduser_id != nil {
-		*m.adduser_id += i
-	} else {
-		m.adduser_id = &i
-	}
-}
-
-// AddedUserID returns the value that was added to the "user_id" field in this mutation.
-func (m *MessageLogMutation) AddedUserID() (r int64, exists bool) {
-	v := m.adduser_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *MessageLogMutation) ResetUserID() {
-	m.user_id = nil
-	m.adduser_id = nil
-}
-
-// SetOpenid sets the "openid" field.
-func (m *MessageLogMutation) SetOpenid(s string) {
-	m.openid = &s
-}
-
-// Openid returns the value of the "openid" field in the mutation.
-func (m *MessageLogMutation) Openid() (r string, exists bool) {
-	v := m.openid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOpenid returns the old "openid" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldOpenid(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOpenid is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOpenid requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOpenid: %w", err)
-	}
-	return oldValue.Openid, nil
-}
-
-// ResetOpenid resets all changes to the "openid" field.
-func (m *MessageLogMutation) ResetOpenid() {
-	m.openid = nil
-}
-
-// SetTemplateID sets the "template_id" field.
-func (m *MessageLogMutation) SetTemplateID(s string) {
-	m.template_id = &s
-}
-
-// TemplateID returns the value of the "template_id" field in the mutation.
-func (m *MessageLogMutation) TemplateID() (r string, exists bool) {
-	v := m.template_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTemplateID returns the old "template_id" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldTemplateID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTemplateID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTemplateID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTemplateID: %w", err)
-	}
-	return oldValue.TemplateID, nil
-}
-
-// ResetTemplateID resets all changes to the "template_id" field.
-func (m *MessageLogMutation) ResetTemplateID() {
-	m.template_id = nil
-}
-
-// SetPage sets the "page" field.
-func (m *MessageLogMutation) SetPage(s string) {
-	m.page = &s
-}
-
-// Page returns the value of the "page" field in the mutation.
-func (m *MessageLogMutation) Page() (r string, exists bool) {
-	v := m.page
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPage returns the old "page" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldPage(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPage is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPage requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPage: %w", err)
-	}
-	return oldValue.Page, nil
-}
-
-// ResetPage resets all changes to the "page" field.
-func (m *MessageLogMutation) ResetPage() {
-	m.page = nil
-}
-
-// SetMessageType sets the "message_type" field.
-func (m *MessageLogMutation) SetMessageType(i int8) {
-	m.message_type = &i
-	m.addmessage_type = nil
-}
-
-// MessageType returns the value of the "message_type" field in the mutation.
-func (m *MessageLogMutation) MessageType() (r int8, exists bool) {
-	v := m.message_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMessageType returns the old "message_type" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldMessageType(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMessageType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMessageType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMessageType: %w", err)
-	}
-	return oldValue.MessageType, nil
-}
-
-// AddMessageType adds i to the "message_type" field.
-func (m *MessageLogMutation) AddMessageType(i int8) {
-	if m.addmessage_type != nil {
-		*m.addmessage_type += i
-	} else {
-		m.addmessage_type = &i
-	}
-}
-
-// AddedMessageType returns the value that was added to the "message_type" field in this mutation.
-func (m *MessageLogMutation) AddedMessageType() (r int8, exists bool) {
-	v := m.addmessage_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMessageType resets all changes to the "message_type" field.
-func (m *MessageLogMutation) ResetMessageType() {
-	m.message_type = nil
-	m.addmessage_type = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *MessageLogMutation) SetStatus(i int8) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *MessageLogMutation) Status() (r int8, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldStatus(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *MessageLogMutation) AddStatus(i int8) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *MessageLogMutation) AddedStatus() (r int8, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *MessageLogMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetErrCode sets the "err_code" field.
-func (m *MessageLogMutation) SetErrCode(i int) {
-	m.err_code = &i
-	m.adderr_code = nil
-}
-
-// ErrCode returns the value of the "err_code" field in the mutation.
-func (m *MessageLogMutation) ErrCode() (r int, exists bool) {
-	v := m.err_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldErrCode returns the old "err_code" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldErrCode(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldErrCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldErrCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldErrCode: %w", err)
-	}
-	return oldValue.ErrCode, nil
-}
-
-// AddErrCode adds i to the "err_code" field.
-func (m *MessageLogMutation) AddErrCode(i int) {
-	if m.adderr_code != nil {
-		*m.adderr_code += i
-	} else {
-		m.adderr_code = &i
-	}
-}
-
-// AddedErrCode returns the value that was added to the "err_code" field in this mutation.
-func (m *MessageLogMutation) AddedErrCode() (r int, exists bool) {
-	v := m.adderr_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetErrCode resets all changes to the "err_code" field.
-func (m *MessageLogMutation) ResetErrCode() {
-	m.err_code = nil
-	m.adderr_code = nil
-}
-
-// SetErrMsg sets the "err_msg" field.
-func (m *MessageLogMutation) SetErrMsg(s string) {
-	m.err_msg = &s
-}
-
-// ErrMsg returns the value of the "err_msg" field in the mutation.
-func (m *MessageLogMutation) ErrMsg() (r string, exists bool) {
-	v := m.err_msg
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldErrMsg returns the old "err_msg" field's value of the MessageLog entity.
-// If the MessageLog object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MessageLogMutation) OldErrMsg(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldErrMsg is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldErrMsg requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldErrMsg: %w", err)
-	}
-	return oldValue.ErrMsg, nil
-}
-
-// ResetErrMsg resets all changes to the "err_msg" field.
-func (m *MessageLogMutation) ResetErrMsg() {
-	m.err_msg = nil
-}
-
-// Where appends a list predicates to the MessageLogMutation builder.
-func (m *MessageLogMutation) Where(ps ...predicate.MessageLog) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the MessageLogMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MessageLogMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MessageLog, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *MessageLogMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *MessageLogMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (MessageLog).
-func (m *MessageLogMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *MessageLogMutation) Fields() []string {
-	fields := make([]string, 0, 11)
-	if m.created_at != nil {
-		fields = append(fields, messagelog.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, messagelog.FieldUpdatedAt)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, messagelog.FieldDeletedAt)
-	}
-	if m.user_id != nil {
-		fields = append(fields, messagelog.FieldUserID)
-	}
-	if m.openid != nil {
-		fields = append(fields, messagelog.FieldOpenid)
-	}
-	if m.template_id != nil {
-		fields = append(fields, messagelog.FieldTemplateID)
-	}
-	if m.page != nil {
-		fields = append(fields, messagelog.FieldPage)
-	}
-	if m.message_type != nil {
-		fields = append(fields, messagelog.FieldMessageType)
-	}
-	if m.status != nil {
-		fields = append(fields, messagelog.FieldStatus)
-	}
-	if m.err_code != nil {
-		fields = append(fields, messagelog.FieldErrCode)
-	}
-	if m.err_msg != nil {
-		fields = append(fields, messagelog.FieldErrMsg)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *MessageLogMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case messagelog.FieldCreatedAt:
-		return m.CreatedAt()
-	case messagelog.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case messagelog.FieldDeletedAt:
-		return m.DeletedAt()
-	case messagelog.FieldUserID:
-		return m.UserID()
-	case messagelog.FieldOpenid:
-		return m.Openid()
-	case messagelog.FieldTemplateID:
-		return m.TemplateID()
-	case messagelog.FieldPage:
-		return m.Page()
-	case messagelog.FieldMessageType:
-		return m.MessageType()
-	case messagelog.FieldStatus:
-		return m.Status()
-	case messagelog.FieldErrCode:
-		return m.ErrCode()
-	case messagelog.FieldErrMsg:
-		return m.ErrMsg()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *MessageLogMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case messagelog.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case messagelog.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case messagelog.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
-	case messagelog.FieldUserID:
-		return m.OldUserID(ctx)
-	case messagelog.FieldOpenid:
-		return m.OldOpenid(ctx)
-	case messagelog.FieldTemplateID:
-		return m.OldTemplateID(ctx)
-	case messagelog.FieldPage:
-		return m.OldPage(ctx)
-	case messagelog.FieldMessageType:
-		return m.OldMessageType(ctx)
-	case messagelog.FieldStatus:
-		return m.OldStatus(ctx)
-	case messagelog.FieldErrCode:
-		return m.OldErrCode(ctx)
-	case messagelog.FieldErrMsg:
-		return m.OldErrMsg(ctx)
-	}
-	return nil, fmt.Errorf("unknown MessageLog field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MessageLogMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case messagelog.FieldCreatedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case messagelog.FieldUpdatedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case messagelog.FieldDeletedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
-	case messagelog.FieldUserID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case messagelog.FieldOpenid:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOpenid(v)
-		return nil
-	case messagelog.FieldTemplateID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTemplateID(v)
-		return nil
-	case messagelog.FieldPage:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPage(v)
-		return nil
-	case messagelog.FieldMessageType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMessageType(v)
-		return nil
-	case messagelog.FieldStatus:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case messagelog.FieldErrCode:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetErrCode(v)
-		return nil
-	case messagelog.FieldErrMsg:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetErrMsg(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MessageLog field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *MessageLogMutation) AddedFields() []string {
-	var fields []string
-	if m.adduser_id != nil {
-		fields = append(fields, messagelog.FieldUserID)
-	}
-	if m.addmessage_type != nil {
-		fields = append(fields, messagelog.FieldMessageType)
-	}
-	if m.addstatus != nil {
-		fields = append(fields, messagelog.FieldStatus)
-	}
-	if m.adderr_code != nil {
-		fields = append(fields, messagelog.FieldErrCode)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *MessageLogMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case messagelog.FieldUserID:
-		return m.AddedUserID()
-	case messagelog.FieldMessageType:
-		return m.AddedMessageType()
-	case messagelog.FieldStatus:
-		return m.AddedStatus()
-	case messagelog.FieldErrCode:
-		return m.AddedErrCode()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MessageLogMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case messagelog.FieldUserID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUserID(v)
-		return nil
-	case messagelog.FieldMessageType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMessageType(v)
-		return nil
-	case messagelog.FieldStatus:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	case messagelog.FieldErrCode:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddErrCode(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MessageLog numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *MessageLogMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(messagelog.FieldDeletedAt) {
-		fields = append(fields, messagelog.FieldDeletedAt)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *MessageLogMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *MessageLogMutation) ClearField(name string) error {
-	switch name {
-	case messagelog.FieldDeletedAt:
-		m.ClearDeletedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown MessageLog nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *MessageLogMutation) ResetField(name string) error {
-	switch name {
-	case messagelog.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case messagelog.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case messagelog.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
-	case messagelog.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case messagelog.FieldOpenid:
-		m.ResetOpenid()
-		return nil
-	case messagelog.FieldTemplateID:
-		m.ResetTemplateID()
-		return nil
-	case messagelog.FieldPage:
-		m.ResetPage()
-		return nil
-	case messagelog.FieldMessageType:
-		m.ResetMessageType()
-		return nil
-	case messagelog.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case messagelog.FieldErrCode:
-		m.ResetErrCode()
-		return nil
-	case messagelog.FieldErrMsg:
-		m.ResetErrMsg()
-		return nil
-	}
-	return fmt.Errorf("unknown MessageLog field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MessageLogMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *MessageLogMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MessageLogMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *MessageLogMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MessageLogMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *MessageLogMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *MessageLogMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown MessageLog unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *MessageLogMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown MessageLog edge %s", name)
-}
 
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
@@ -1064,9 +33,6 @@ type UserMutation struct {
 	op            Op
 	typ           string
 	id            *int64
-	created_at    *utils.DateTime
-	updated_at    *utils.DateTime
-	deleted_at    *utils.DateTime
 	name          *string
 	mobile        *string
 	avatar        *string
@@ -1076,6 +42,9 @@ type UserMutation struct {
 	addgender     *int8
 	status        *int8
 	addstatus     *int8
+	created_at    *utils.DateTime
+	updated_at    *utils.DateTime
+	deleted_at    *utils.DateTime
 	clearedFields map[string]struct{}
 	done          bool
 	oldValue      func(context.Context) (*User, error)
@@ -1184,127 +153,6 @@ func (m *UserMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *UserMutation) SetCreatedAt(ut utils.DateTime) {
-	m.created_at = &ut
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *UserMutation) CreatedAt() (r utils.DateTime, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldCreatedAt(ctx context.Context) (v utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *UserMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *UserMutation) SetUpdatedAt(ut utils.DateTime) {
-	m.updated_at = &ut
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *UserMutation) UpdatedAt() (r utils.DateTime, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldUpdatedAt(ctx context.Context) (v utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *UserMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *UserMutation) SetDeletedAt(ut utils.DateTime) {
-	m.deleted_at = &ut
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *UserMutation) DeletedAt() (r utils.DateTime, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldDeletedAt(ctx context.Context) (v *utils.DateTime, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *UserMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[user.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *UserMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[user.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *UserMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, user.FieldDeletedAt)
 }
 
 // SetName sets the "name" field.
@@ -1599,6 +447,127 @@ func (m *UserMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (m *UserMutation) SetCreatedAt(ut utils.DateTime) {
+	m.created_at = &ut
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserMutation) CreatedAt() (r utils.DateTime, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldCreatedAt(ctx context.Context) (v utils.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserMutation) SetUpdatedAt(ut utils.DateTime) {
+	m.updated_at = &ut
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserMutation) UpdatedAt() (r utils.DateTime, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldUpdatedAt(ctx context.Context) (v utils.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *UserMutation) SetDeletedAt(ut utils.DateTime) {
+	m.deleted_at = &ut
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *UserMutation) DeletedAt() (r utils.DateTime, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldDeletedAt(ctx context.Context) (v *utils.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *UserMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[user.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *UserMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[user.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *UserMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, user.FieldDeletedAt)
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -1634,15 +603,6 @@ func (m *UserMutation) Type() string {
 // AddedFields().
 func (m *UserMutation) Fields() []string {
 	fields := make([]string, 0, 10)
-	if m.created_at != nil {
-		fields = append(fields, user.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, user.FieldUpdatedAt)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, user.FieldDeletedAt)
-	}
 	if m.name != nil {
 		fields = append(fields, user.FieldName)
 	}
@@ -1664,6 +624,15 @@ func (m *UserMutation) Fields() []string {
 	if m.status != nil {
 		fields = append(fields, user.FieldStatus)
 	}
+	if m.created_at != nil {
+		fields = append(fields, user.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, user.FieldUpdatedAt)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, user.FieldDeletedAt)
+	}
 	return fields
 }
 
@@ -1672,12 +641,6 @@ func (m *UserMutation) Fields() []string {
 // schema.
 func (m *UserMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case user.FieldCreatedAt:
-		return m.CreatedAt()
-	case user.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case user.FieldDeletedAt:
-		return m.DeletedAt()
 	case user.FieldName:
 		return m.Name()
 	case user.FieldMobile:
@@ -1692,6 +655,12 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Gender()
 	case user.FieldStatus:
 		return m.Status()
+	case user.FieldCreatedAt:
+		return m.CreatedAt()
+	case user.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case user.FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -1701,12 +670,6 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case user.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case user.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case user.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
 	case user.FieldName:
 		return m.OldName(ctx)
 	case user.FieldMobile:
@@ -1721,6 +684,12 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldGender(ctx)
 	case user.FieldStatus:
 		return m.OldStatus(ctx)
+	case user.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case user.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case user.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -1730,27 +699,6 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 // type.
 func (m *UserMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case user.FieldCreatedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case user.FieldUpdatedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case user.FieldDeletedAt:
-		v, ok := value.(utils.DateTime)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
 	case user.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -1799,6 +747,27 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case user.FieldCreatedAt:
+		v, ok := value.(utils.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case user.FieldUpdatedAt:
+		v, ok := value.(utils.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case user.FieldDeletedAt:
+		v, ok := value.(utils.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
@@ -1885,15 +854,6 @@ func (m *UserMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *UserMutation) ResetField(name string) error {
 	switch name {
-	case user.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case user.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case user.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
 	case user.FieldName:
 		m.ResetName()
 		return nil
@@ -1914,6 +874,15 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case user.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case user.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case user.FieldDeletedAt:
+		m.ResetDeletedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)

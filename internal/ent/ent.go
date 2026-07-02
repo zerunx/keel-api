@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"nova-api/internal/ent/messagelog"
 	"nova-api/internal/ent/user"
 	"reflect"
 	"sync"
@@ -74,8 +73,7 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			messagelog.Table: messagelog.ValidColumn,
-			user.Table:       user.ValidColumn,
+			user.Table: user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

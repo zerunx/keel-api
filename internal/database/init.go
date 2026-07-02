@@ -38,7 +38,10 @@ func Init() {
 
 	client := newClient(driver)
 
-	runMigrate(client)
+	if err := runMigrate(client); err != nil {
+		db.Close()
+		log.Fatal("migrate failed", err)
+	}
 
 	DB = client
 }

@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"nova-api/internal/ent"
-	"nova-api/internal/ent/messagelog"
 	"nova-api/internal/ent/predicate"
 	"nova-api/internal/ent/user"
 
@@ -70,33 +69,6 @@ func (f TraverseFunc) Traverse(ctx context.Context, q ent.Query) error {
 	return f(ctx, query)
 }
 
-// The MessageLogFunc type is an adapter to allow the use of ordinary function as a Querier.
-type MessageLogFunc func(context.Context, *ent.MessageLogQuery) (ent.Value, error)
-
-// Query calls f(ctx, q).
-func (f MessageLogFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
-	if q, ok := q.(*ent.MessageLogQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MessageLogQuery", q)
-}
-
-// The TraverseMessageLog type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseMessageLog func(context.Context, *ent.MessageLogQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseMessageLog) Intercept(next ent.Querier) ent.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseMessageLog) Traverse(ctx context.Context, q ent.Query) error {
-	if q, ok := q.(*ent.MessageLogQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *ent.MessageLogQuery", q)
-}
-
 // The UserFunc type is an adapter to allow the use of ordinary function as a Querier.
 type UserFunc func(context.Context, *ent.UserQuery) (ent.Value, error)
 
@@ -127,8 +99,6 @@ func (f TraverseUser) Traverse(ctx context.Context, q ent.Query) error {
 // NewQuery returns the generic Query interface for the given typed query.
 func NewQuery(q ent.Query) (Query, error) {
 	switch q := q.(type) {
-	case *ent.MessageLogQuery:
-		return &query[*ent.MessageLogQuery, predicate.MessageLog, messagelog.OrderOption]{typ: ent.TypeMessageLog, tq: q}, nil
 	case *ent.UserQuery:
 		return &query[*ent.UserQuery, predicate.User, user.OrderOption]{typ: ent.TypeUser, tq: q}, nil
 	default:

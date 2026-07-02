@@ -4,11 +4,20 @@ import (
 	"nova-api/app/schema/mixin"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 type User struct {
 	ent.Schema
+}
+
+func (User) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "message_logs"},
+	}
 }
 
 func (User) Mixin() []ent.Mixin {
@@ -18,7 +27,7 @@ func (User) Mixin() []ent.Mixin {
 }
 
 func (User) Fields() []ent.Field {
-	return []ent.Field{
+	fields := []ent.Field{
 		field.Int64("id").
 			Positive().
 			Unique().
@@ -56,5 +65,13 @@ func (User) Fields() []ent.Field {
 		field.Int8("status").
 			Default(1).
 			Comment("状态"),
+	}
+
+	return append(fields, mixin.TimeFields()...)
+}
+
+func (User) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("mobile"),
 	}
 }

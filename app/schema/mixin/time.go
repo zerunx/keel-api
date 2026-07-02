@@ -13,7 +13,7 @@ type TimeMixin struct {
 	mixin.Schema
 }
 
-func (TimeMixin) Fields() []ent.Field {
+func TimeFields() []ent.Field {
 	return []ent.Field{
 		field.Time("created_at").
 			GoType(utils.DateTime{}).
