@@ -21,6 +21,7 @@ func InitHTTP() {
 
 	r.Use(
 		gin.Logger(),
+		middleware.CORS(),
 		middleware.Recovery(),
 	)
 
