@@ -2,8 +2,10 @@ package schema
 
 import (
 	"nova-api/app/schema/mixin"
+	"nova-api/internal/utils"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
@@ -22,7 +24,7 @@ func (User) Annotations() []schema.Annotation {
 
 func (User) Mixin() []ent.Mixin {
 	return []ent.Mixin{
-		mixin.TimeMixin{},
+		mixin.SoftDelete{},
 	}
 }
 
@@ -65,9 +67,35 @@ func (User) Fields() []ent.Field {
 		field.Int8("status").
 			Default(1).
 			Comment("状态"),
+
+		field.Time("created_at").
+			GoType(utils.DateTime{}).
+			Default(utils.Now).
+			SchemaType(map[string]string{
+				dialect.Postgres: "timestamp(0) without time zone",
+			}).
+			Comment("创建时间"),
+
+		field.Time("updated_at").
+			GoType(utils.DateTime{}).
+			Default(utils.Now).
+			UpdateDefault(utils.Now).
+			SchemaType(map[string]string{
+				dialect.Postgres: "timestamp(0) without time zone",
+			}).
+			Comment("更新时间"),
+
+		field.Time("deleted_at").
+			Optional().
+			Nillable().
+			GoType(utils.DateTime{}).
+			SchemaType(map[string]string{
+				dialect.Postgres: "timestamp(0) without time zone",
+			}).
+			Comment("删除时间"),
 	}
 
-	return append(fields, mixin.TimeFields()...)
+	return fields
 }
 
 func (User) Indexes() []ent.Index {

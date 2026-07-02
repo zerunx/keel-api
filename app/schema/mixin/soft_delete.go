@@ -11,16 +11,21 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/schema/mixin"
 )
+
+type SoftDelete struct {
+	mixin.Schema
+}
 
 type softDeleteKey struct{}
 
-// 去掉软删除，使用方式 daily, cupInfo, err := Repo{}.GetCupDaily(ctx, userID, date)
+// close soft delete
 func SkipSoftDelete(parent context.Context) context.Context {
 	return context.WithValue(parent, softDeleteKey{}, true)
 }
 
-func (TimeMixin) Interceptors() []ent.Interceptor {
+func (SoftDelete) Interceptors() []ent.Interceptor {
 	return []ent.Interceptor{
 		intercept.TraverseFunc(func(ctx context.Context, q intercept.Query) error {
 			if skip, _ := ctx.Value(softDeleteKey{}).(bool); skip {
@@ -32,7 +37,7 @@ func (TimeMixin) Interceptors() []ent.Interceptor {
 	}
 }
 
-func (TimeMixin) Hooks() []ent.Hook {
+func (SoftDelete) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hook.On(
 			func(next ent.Mutator) ent.Mutator {
