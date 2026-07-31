@@ -4,23 +4,25 @@ import (
 	"errors"
 
 	"github.com/bytedance/sonic"
-	"github.com/gorilla/websocket"
 )
 
-// 对外方法
-func (m *WsManager) Success(sessionId string, data interface{}) error {
-
-	return m.sendMsg(sessionId, 0, "ok", data)
-
-	// 发送完后删除ws链接
-	// Manager.Remove(sessionId)
+func (m *WsManager) Success(client *Client, data interface{}) error {
+	return m.sendMsg(client, 0, "ok", data)
 }
 
-func (m *WsManager) Error(sessionId string, msg string) error {
-	return m.sendMsg(sessionId, 500, msg, nil)
+func (m *WsManager) Error(client *Client, msg string) error {
+	return m.sendMsg(client, 500, msg, nil)
 }
 
-func (m *WsManager) sendMsg(sessionId string, code int, msg string, data interface{}) error {
+func (m *WsManager) BroadcastSuccess(data interface{}) error {
+	return m.Broadcast(0, "ok", data)
+}
+
+func (m *WsManager) Broadcast(code int, msg string, data interface{}) error {
+	clients := m.Clients()
+	if len(clients) == 0 {
+		return errors.New("no active connections")
+	}
 
 	resp := Response{
 		Code:    code,
@@ -33,19 +35,38 @@ func (m *WsManager) sendMsg(sessionId string, code int, msg string, data interfa
 		return err
 	}
 
-	return m.send(sessionId, bytes)
+	var lastErr error
+	for _, client := range clients {
+		if err := m.send(client, bytes); err != nil {
+			lastErr = err
+		}
+	}
+	return lastErr
 }
 
-func (m *WsManager) send(sessionId string, data []byte) error {
+func (m *WsManager) sendMsg(client *Client, code int, msg string, data interface{}) error {
+	resp := Response{
+		Code:    code,
+		Message: msg,
+		Data:    data,
+	}
 
-	client, ok := m.Get(sessionId)
-	if !ok {
+	bytes, err := sonic.Marshal(resp)
+	if err != nil {
+		return err
+	}
+
+	return m.send(client, bytes)
+}
+
+func (m *WsManager) send(client *Client, data []byte) error {
+	if client == nil {
 		return errors.New("connection not found")
 	}
 
-	err := client.Conn.WriteMessage(websocket.TextMessage, data)
+	err := client.Write(data)
 	if err != nil {
-		m.Remove(sessionId)
+		m.Remove(client)
 		return err
 	}
 

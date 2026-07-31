@@ -1,9 +1,10 @@
 package ws
 
 import (
-	"fmt"
 	"net/http"
 	"time"
+
+	"nova-api/pkg/logger"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
@@ -15,22 +16,21 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
-func Upgrade(c *gin.Context, sessionId string) error {
-
+func Upgrade(c *gin.Context) error {
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
 		return err
 	}
 
 	client := &Client{
-		SessionId: sessionId,
-		Conn:      conn,
-		ExpireAt:  time.Now().Add(5 * time.Minute),
+		Conn:     conn,
+		ExpireAt: time.Now().Add(5 * time.Minute),
 	}
 
 	Manager.Add(client)
-
-	Manager.Success(client.SessionId, nil)
+	_ = Manager.Success(client, map[string]interface{}{
+		"connected": true,
+	})
 
 	go readLoop(client)
 	go autoClose(client)
@@ -39,25 +39,28 @@ func Upgrade(c *gin.Context, sessionId string) error {
 }
 
 func readLoop(client *Client) {
-
 	defer func() {
 		client.Conn.Close()
-		Manager.Remove(client.SessionId)
+		Manager.Remove(client)
 	}()
 
 	for {
 		_, msg, err := client.Conn.ReadMessage()
 		if err != nil {
-			fmt.Println("disconnect:", err)
+			logger.Info("ws disconnect")
 			break
 		}
-		fmt.Println("receive:", string(msg))
+		logger.Info("ws receive: " + string(msg))
+
+		_ = Manager.Success(client, map[string]interface{}{
+			"echo": string(msg),
+		})
 	}
 }
 
 func autoClose(client *Client) {
 	time.Sleep(5 * time.Minute)
-	fmt.Println("timeout close:", client.SessionId)
+	logger.Info("ws timeout close")
 	client.Conn.Close()
-	Manager.Remove(client.SessionId)
+	Manager.Remove(client)
 }
