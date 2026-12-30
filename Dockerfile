@@ -14,7 +14,10 @@ FROM alpine:3.23
 
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates tzdata
+ENV TZ=Asia/Shanghai
+
+RUN apk add --no-cache ca-certificates tzdata \
+    && ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime
 
 COPY --from=builder /app/main .
 
