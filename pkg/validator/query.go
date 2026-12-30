@@ -11,8 +11,6 @@ import (
 	"github.com/gin-gonic/gin/binding"
 )
 
-// Bind lowercase aliases only for fields without an explicit form name.
-// Work on a copy so logging and other middleware see the original request.
 func bindQuery(c *gin.Context, obj any) error {
 	values, err := url.ParseQuery(c.Request.URL.RawQuery)
 	if err != nil {
@@ -48,7 +46,6 @@ func bindQuery(c *gin.Context, obj any) error {
 	return binding.Validator.ValidateStruct(obj)
 }
 
-// DELETE keeps query binding by default. A JSON body must be unambiguous.
 func bindDelete(c *gin.Context, obj any) error {
 	if c.ContentType() == binding.MIMEJSON && c.Request.Body != nil && c.Request.Body != http.NoBody && c.Request.ContentLength != 0 {
 		if c.Request.URL.RawQuery != "" {

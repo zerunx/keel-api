@@ -32,11 +32,11 @@ type User struct {
 	Gender int8 `json:"gender,omitempty"`
 	// 状态
 	Status int8 `json:"status,omitempty"`
-	// 创建时间
+	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt utils.DateTime `json:"created_at,omitempty"`
-	// 更新时间
+	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt utils.DateTime `json:"updated_at,omitempty"`
-	// 删除时间
+	// DeletedAt holds the value of the "deleted_at" field.
 	DeletedAt    *utils.DateTime `json:"deleted_at,omitempty"`
 	selectValues sql.SelectValues
 }
