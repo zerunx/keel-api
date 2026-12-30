@@ -1,7 +1,7 @@
 package router
 
 import (
-	"nova-api/app/user"
+	"keel-api/app/user"
 
 	"github.com/gin-gonic/gin"
 )

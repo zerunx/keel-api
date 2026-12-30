@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"nova-api/configs"
-	"nova-api/pkg/auth"
+	"keel-api/configs"
+	"keel-api/pkg/auth"
 )
 
 func Init() {

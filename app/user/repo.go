@@ -3,9 +3,9 @@ package user
 import (
 	"context"
 
-	"nova-api/internal/database"
-	"nova-api/internal/ent"
-	"nova-api/internal/ent/user"
+	"keel-api/internal/database"
+	"keel-api/internal/ent"
+	"keel-api/internal/ent/user"
 )
 
 type Repo struct{}

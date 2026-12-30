@@ -1,7 +1,7 @@
 package schema
 
 import (
-	"nova-api/app/schema/mixin"
+	"keel-api/app/schema/mixin"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"

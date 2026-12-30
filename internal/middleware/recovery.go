@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"nova-api/pkg/logger"
-	"nova-api/pkg/response"
+	"keel-api/pkg/logger"
+	"keel-api/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )

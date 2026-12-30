@@ -3,7 +3,7 @@ package bootstrap
 import (
 	"log"
 
-	"nova-api/internal/redis"
+	"keel-api/internal/redis"
 )
 
 func InitRedis() {

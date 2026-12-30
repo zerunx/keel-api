@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"nova-api/internal/ent/user"
+	"keel-api/internal/ent/user"
 	"reflect"
 	"sync"
 

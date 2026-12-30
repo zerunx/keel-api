@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	gen "nova-api/internal/ent"
-	"nova-api/internal/ent/hook"
-	"nova-api/internal/ent/intercept"
-	"nova-api/internal/utils"
+	gen "keel-api/internal/ent"
+	"keel-api/internal/ent/hook"
+	"keel-api/internal/ent/intercept"
+	"keel-api/internal/utils"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"

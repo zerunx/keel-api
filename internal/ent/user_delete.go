@@ -4,8 +4,8 @@ package ent
 
 import (
 	"context"
-	"nova-api/internal/ent/predicate"
-	"nova-api/internal/ent/user"
+	"keel-api/internal/ent/predicate"
+	"keel-api/internal/ent/user"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"

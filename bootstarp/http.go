@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"nova-api/configs"
-	"nova-api/internal/middleware"
-	"nova-api/internal/utils"
-	"nova-api/pkg/response"
-	"nova-api/router"
+	"keel-api/configs"
+	"keel-api/internal/middleware"
+	"keel-api/internal/utils"
+	"keel-api/pkg/response"
+	"keel-api/router"
 
 	"github.com/gin-gonic/gin"
 )

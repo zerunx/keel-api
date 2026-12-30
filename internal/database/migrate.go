@@ -3,8 +3,8 @@ package database
 import (
 	"context"
 
-	"nova-api/internal/ent"
-	"nova-api/internal/ent/migrate"
+	"keel-api/internal/ent"
+	"keel-api/internal/ent/migrate"
 )
 
 func runMigrate(client *ent.Client) error {

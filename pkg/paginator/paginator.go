@@ -5,7 +5,7 @@ import (
 	"errors"
 	"math"
 
-	"nova-api/pkg/validator"
+	"keel-api/pkg/validator"
 )
 
 const MaxSize = 100

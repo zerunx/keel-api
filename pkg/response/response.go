@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	bizerr "nova-api/pkg/errors"
-	"nova-api/pkg/paginator"
-	requestvalidator "nova-api/pkg/validator"
+	bizerr "keel-api/pkg/errors"
+	"keel-api/pkg/paginator"
+	requestvalidator "keel-api/pkg/validator"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"

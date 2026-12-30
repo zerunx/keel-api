@@ -6,9 +6,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"nova-api/internal/ent/predicate"
-	"nova-api/internal/ent/user"
-	"nova-api/internal/utils"
+	"keel-api/internal/ent/predicate"
+	"keel-api/internal/ent/user"
+	"keel-api/internal/utils"
 	"sync"
 
 	"entgo.io/ent"

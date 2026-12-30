@@ -3,7 +3,7 @@
 package user
 
 import (
-	"nova-api/internal/utils"
+	"keel-api/internal/utils"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
@@ -67,7 +67,7 @@ func ValidColumn(column string) bool {
 // package on the initialization of the application. Therefore,
 // it should be imported in the main as follows:
 //
-//	import _ "nova-api/internal/ent/runtime"
+//	import _ "keel-api/internal/ent/runtime"
 var (
 	Hooks        [1]ent.Hook
 	Interceptors [1]ent.Interceptor

@@ -5,11 +5,11 @@ package enttest
 import (
 	"context"
 
-	"nova-api/internal/ent"
+	"keel-api/internal/ent"
 	// required by schema hooks.
-	_ "nova-api/internal/ent/runtime"
+	_ "keel-api/internal/ent/runtime"
 
-	"nova-api/internal/ent/migrate"
+	"keel-api/internal/ent/migrate"
 
 	"entgo.io/ent/dialect/sql/schema"
 )

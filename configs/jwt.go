@@ -3,8 +3,8 @@ package configs
 import (
 	"time"
 
-	"nova-api/internal/utils"
-	"nova-api/pkg/auth"
+	"keel-api/internal/utils"
+	"keel-api/pkg/auth"
 )
 
 var JWT = auth.Config{

@@ -1,6 +1,6 @@
 package bootstrap
 
-import "nova-api/internal/auth"
+import "keel-api/internal/auth"
 
 func InitAuth() {
 	auth.Init()

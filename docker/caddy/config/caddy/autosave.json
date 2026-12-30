@@ -1,1 +1,1 @@
-{"apps":{"http":{"servers":{"srv0":{"listen":[":80"],"routes":[{"handle":[{"handler":"reverse_proxy","upstreams":[{"dial":"nova-api:8000"}]}]}]}}}}}
+{"apps":{"http":{"servers":{"srv0":{"listen":[":80"],"routes":[{"handle":[{"handler":"reverse_proxy","upstreams":[{"dial":"keel-api:8000"}]}]}]}}}}}

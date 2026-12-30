@@ -1,5 +1,5 @@
 package auth
 
-import "nova-api/pkg/auth"
+import "keel-api/pkg/auth"
 
 var JWT *auth.JWT

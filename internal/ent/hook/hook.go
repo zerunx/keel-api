@@ -5,7 +5,7 @@ package hook
 import (
 	"context"
 	"fmt"
-	"nova-api/internal/ent"
+	"keel-api/internal/ent"
 )
 
 // The UserFunc type is an adapter to allow the use of ordinary

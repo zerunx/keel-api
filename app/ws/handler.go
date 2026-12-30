@@ -1,8 +1,8 @@
 package ws
 
 import (
-	"nova-api/pkg/logger"
-	"nova-api/pkg/ws"
+	"keel-api/pkg/logger"
+	"keel-api/pkg/ws"
 
 	"github.com/gin-gonic/gin"
 )

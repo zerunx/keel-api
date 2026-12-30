@@ -1,7 +1,7 @@
 package configs
 
 import (
-	"nova-api/internal/utils"
+	"keel-api/internal/utils"
 )
 
 type AppConfig struct {

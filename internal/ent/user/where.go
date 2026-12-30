@@ -3,8 +3,8 @@
 package user
 
 import (
-	"nova-api/internal/ent/predicate"
-	"nova-api/internal/utils"
+	"keel-api/internal/ent/predicate"
+	"keel-api/internal/utils"
 
 	"entgo.io/ent/dialect/sql"
 )

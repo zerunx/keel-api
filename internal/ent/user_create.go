@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"nova-api/internal/ent/user"
-	"nova-api/internal/utils"
+	"keel-api/internal/ent/user"
+	"keel-api/internal/utils"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"

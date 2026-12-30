@@ -3,8 +3,8 @@ package bootstrap
 import (
 	"time"
 
-	"nova-api/app/user"
-	"nova-api/pkg/logger"
+	"keel-api/app/user"
+	"keel-api/pkg/logger"
 
 	"github.com/robfig/cron/v3"
 )

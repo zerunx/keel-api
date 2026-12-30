@@ -1,6 +1,6 @@
 services:
-  nova-api:
-    image: nova-api:1.0.0
+  keel-api:
+    image: keel-api:1.0.0
 
     expose:
       - 8000
@@ -15,7 +15,7 @@ services:
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: 123123
-      DB_NAME: nova
+      DB_NAME: keel
 
       JWT_SECRET: JWT_SECRET
 
@@ -25,18 +25,18 @@ services:
       REDIS_DB: 0
 
     volumes:
-      - /data/www/nova/runtime/:/app/runtime
+      - /data/www/keel/runtime/:/app/runtime
 
     restart: unless-stopped
 
     networks:
-      - nova-network
+      - keel-network
       - common-network
 
 networks:
-  nova-network:
+  keel-network:
     external: true
-    name: nova-network
+    name: keel-network
 
   common-network:
     external: true

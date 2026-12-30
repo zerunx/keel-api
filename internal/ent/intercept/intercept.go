@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 
-	"nova-api/internal/ent"
-	"nova-api/internal/ent/predicate"
-	"nova-api/internal/ent/user"
+	"keel-api/internal/ent"
+	"keel-api/internal/ent/predicate"
+	"keel-api/internal/ent/user"
 
 	"entgo.io/ent/dialect/sql"
 )

@@ -1,6 +1,6 @@
 package configs
 
-import "nova-api/internal/utils"
+import "keel-api/internal/utils"
 
 type RedisConfig struct {
 	Host     string

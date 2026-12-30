@@ -3,9 +3,9 @@
 package runtime
 
 import (
-	"nova-api/app/schema"
-	"nova-api/internal/ent/user"
-	"nova-api/internal/utils"
+	"keel-api/app/schema"
+	"keel-api/internal/ent/user"
+	"keel-api/internal/utils"
 )
 
 // The init function reads all schema descriptors with runtime code

@@ -9,9 +9,9 @@ import (
 	"log"
 	"reflect"
 
-	"nova-api/internal/ent/migrate"
+	"keel-api/internal/ent/migrate"
 
-	"nova-api/internal/ent/user"
+	"keel-api/internal/ent/user"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"

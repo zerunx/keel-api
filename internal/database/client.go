@@ -1,7 +1,7 @@
 package database
 
 import (
-	"nova-api/internal/ent"
+	"keel-api/internal/ent"
 
 	entsql "entgo.io/ent/dialect/sql"
 )

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"nova-api/internal/utils"
+	"keel-api/internal/utils"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"

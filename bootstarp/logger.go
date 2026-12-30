@@ -1,6 +1,6 @@
 package bootstrap
 
-import "nova-api/pkg/logger"
+import "keel-api/pkg/logger"
 
 func InitLogger() {
 	logger.Init()

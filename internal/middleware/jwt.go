@@ -3,8 +3,8 @@ package middleware
 import (
 	"strings"
 
-	"nova-api/internal/auth"
-	"nova-api/pkg/response"
+	"keel-api/internal/auth"
+	"keel-api/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )

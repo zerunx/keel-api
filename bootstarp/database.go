@@ -1,6 +1,6 @@
 package bootstrap
 
-import "nova-api/internal/database"
+import "keel-api/internal/database"
 
 func InitDatabase() {
 	database.Init()

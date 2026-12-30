@@ -1,4 +1,4 @@
-module nova-api
+module keel-api
 
 go 1.25.0
 

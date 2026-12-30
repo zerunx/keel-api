@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"nova-api/configs"
+	"keel-api/configs"
 
 	goredis "github.com/redis/go-redis/v9"
 )

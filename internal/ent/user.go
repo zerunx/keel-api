@@ -4,8 +4,8 @@ package ent
 
 import (
 	"fmt"
-	"nova-api/internal/ent/user"
-	"nova-api/internal/utils"
+	"keel-api/internal/ent/user"
+	"keel-api/internal/utils"
 	"strings"
 
 	"entgo.io/ent"

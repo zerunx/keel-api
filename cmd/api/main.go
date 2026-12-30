@@ -1,8 +1,8 @@
 package main
 
 import (
-	bootstrap "nova-api/bootstarp"
-	_ "nova-api/internal/ent/runtime"
+	bootstrap "keel-api/bootstarp"
+	_ "keel-api/internal/ent/runtime"
 )
 
 func main() {

@@ -1,9 +1,9 @@
 package upload
 
 import (
-	bizerr "nova-api/pkg/errors"
-	"nova-api/pkg/logger"
-	"nova-api/pkg/response"
+	bizerr "keel-api/pkg/errors"
+	"keel-api/pkg/logger"
+	"keel-api/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )

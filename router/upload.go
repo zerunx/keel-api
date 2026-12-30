@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"nova-api/app/upload"
-	"nova-api/pkg/response"
+	"keel-api/app/upload"
+	"keel-api/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )

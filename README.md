@@ -1,4 +1,4 @@
-# Nova-API 0.0.3
+# Keel-API 0.1.0
 
 > Go + Gin 的现代化 RESTful API 项目模板。
 
@@ -83,7 +83,7 @@
 ## 1. 创建docker 网络
 
 ```bash
-docker network create nova-network
+docker network create keel-network
 docker network create common-network
 ```
 

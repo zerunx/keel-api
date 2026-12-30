@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"time"
 
-	"nova-api/configs"
+	"keel-api/configs"
 )
 
 func initPool(db *sql.DB) {

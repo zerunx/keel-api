@@ -3,13 +3,13 @@ package user
 import (
 	"context"
 
-	"nova-api/internal/database"
-	"nova-api/internal/ent"
-	"nova-api/internal/ent/user"
-	"nova-api/internal/utils"
-	bizerr "nova-api/pkg/errors"
-	"nova-api/pkg/logger"
-	"nova-api/pkg/paginator"
+	"keel-api/internal/database"
+	"keel-api/internal/ent"
+	"keel-api/internal/ent/user"
+	"keel-api/internal/utils"
+	bizerr "keel-api/pkg/errors"
+	"keel-api/pkg/logger"
+	"keel-api/pkg/paginator"
 )
 
 type UserService struct{}

@@ -2,4 +2,4 @@
 
 package ent
 
-// The schema-stitching logic is generated in nova-api/internal/ent/runtime/runtime.go
+// The schema-stitching logic is generated in keel-api/internal/ent/runtime/runtime.go

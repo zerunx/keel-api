@@ -1,9 +1,9 @@
 package user
 
 import (
-	"nova-api/pkg/logger"
-	"nova-api/pkg/response"
-	"nova-api/pkg/validator"
+	"keel-api/pkg/logger"
+	"keel-api/pkg/response"
+	"keel-api/pkg/validator"
 
 	"github.com/gin-gonic/gin"
 )
