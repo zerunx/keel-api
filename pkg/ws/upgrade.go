@@ -1,66 +1,68 @@
 package ws
 
 import (
-	"net/http"
 	"time"
-
-	"nova-api/pkg/logger"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
 )
 
-var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool {
-		return true
-	},
-}
+const (
+	idleTimeout     = 5 * time.Minute
+	maxMessageBytes = 1 << 20
+)
+
+// Keep Gorilla's default same-host check for browser origins.
+var upgrader = websocket.Upgrader{HandshakeTimeout: writeTimeout}
 
 func Upgrade(c *gin.Context) error {
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
 		return err
 	}
-
-	client := &Client{
-		Conn:     conn,
-		ExpireAt: time.Now().Add(5 * time.Minute),
+	client := &Client{Conn: conn}
+	if err := Manager.Success(client, map[string]bool{"connected": true}); err != nil {
+		return err
 	}
-
 	Manager.Add(client)
-	_ = Manager.Success(client, map[string]interface{}{
-		"connected": true,
-	})
-
 	go readLoop(client)
-	go autoClose(client)
-
 	return nil
 }
 
-func readLoop(client *Client) {
-	defer func() {
-		client.Conn.Close()
-		Manager.Remove(client)
-	}()
-
-	for {
-		_, msg, err := client.Conn.ReadMessage()
-		if err != nil {
-			logger.Info("ws disconnect")
-			break
-		}
-		logger.Info("ws receive: " + string(msg))
-
-		_ = Manager.Success(client, map[string]interface{}{
-			"echo": string(msg),
-		})
+func (c *Client) refreshDeadline() error {
+	deadline := time.Now().Add(idleTimeout)
+	if !c.ExpireAt.IsZero() && c.ExpireAt.Before(deadline) {
+		deadline = c.ExpireAt
 	}
+	return c.Conn.SetReadDeadline(deadline)
 }
 
-func autoClose(client *Client) {
-	time.Sleep(5 * time.Minute)
-	logger.Info("ws timeout close")
-	client.Conn.Close()
-	Manager.Remove(client)
+func readLoop(client *Client) {
+	defer Manager.Remove(client)
+	defer client.Conn.Close()
+	conn := client.Conn
+	conn.SetReadLimit(maxMessageBytes)
+	if err := client.refreshDeadline(); err != nil {
+		return
+	}
+	conn.SetPongHandler(func(string) error { return client.refreshDeadline() })
+	ping := conn.PingHandler()
+	conn.SetPingHandler(func(s string) error {
+		if err := client.refreshDeadline(); err != nil {
+			return err
+		}
+		return ping(s)
+	})
+	for {
+		_, msg, err := conn.ReadMessage()
+		if err != nil {
+			return
+		}
+		if err = client.refreshDeadline(); err != nil {
+			return
+		}
+		if err = Manager.Success(client, map[string]string{"echo": string(msg)}); err != nil {
+			return
+		}
+	}
 }

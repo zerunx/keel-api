@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -41,7 +43,7 @@ func (e *RequestError) Unwrap() error {
 func Init() error {
 	v, ok := binding.Validator.Engine().(*playground.Validate)
 	if !ok {
-		return nil
+		return errors.New("unexpected Gin validation engine")
 	}
 
 	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
@@ -101,7 +103,17 @@ func formatError(err error) error {
 		return NewRequestError(errors.New("Request body JSON format error"))
 	}
 
-	return err
+	switch {
+	case errors.Is(err, io.EOF):
+		return NewRequestError(errors.New("request body is required"))
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return NewRequestError(errors.New("Request body JSON format error"))
+	}
+	var numErr *strconv.NumError
+	if errors.As(err, &numErr) {
+		return NewRequestError(errors.New("invalid numeric parameter"))
+	}
+	return NewRequestError(errors.New("invalid request parameters"))
 }
 
 func formatValidationErrors(validationErrors playground.ValidationErrors) string {
@@ -123,12 +135,17 @@ func Bind(c *gin.Context, obj interface{}) error {
 	var err error
 
 	switch c.Request.Method {
-	case http.MethodGet, http.MethodHead, http.MethodDelete:
-		err = c.ShouldBindQuery(obj)
+	case http.MethodGet, http.MethodHead:
+		err = bindQuery(c, obj)
+	case http.MethodDelete:
+		err = bindDelete(c, obj)
 	default:
 		err = c.ShouldBind(obj)
 	}
 
+	if IsRequestError(err) {
+		return err
+	}
 	if err != nil {
 		return formatError(err)
 	}

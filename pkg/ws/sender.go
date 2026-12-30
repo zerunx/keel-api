@@ -67,6 +67,7 @@ func (m *WsManager) send(client *Client, data []byte) error {
 	err := client.Write(data)
 	if err != nil {
 		m.Remove(client)
+		_ = client.Conn.Close()
 		return err
 	}
 

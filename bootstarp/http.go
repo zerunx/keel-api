@@ -2,6 +2,9 @@ package bootstrap
 
 import (
 	"fmt"
+	"log"
+	"net/http"
+	"time"
 
 	"nova-api/configs"
 	"nova-api/internal/middleware"
@@ -12,7 +15,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func InitHTTP() {
+func NewRouter() *gin.Engine {
 	gin.SetMode(utils.String("GIN_MODE", gin.DebugMode))
 
 	r := gin.New()
@@ -21,8 +24,8 @@ func InitHTTP() {
 
 	r.Use(
 		gin.Logger(),
-		middleware.CORS(),
 		middleware.Recovery(),
+		middleware.CORS(),
 	)
 
 	// 开启405错误
@@ -38,11 +41,26 @@ func InitHTTP() {
 
 	router.Register(r)
 
+	return r
+}
+
+func InitHTTP() {
+	r := NewRouter()
 	addr := fmt.Sprintf(
 		"%s:%d",
 		configs.App.Server.Host,
 		configs.App.Server.Port,
 	)
 
-	r.Run(addr)
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           r,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       90 * time.Second,
+	}
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatalf("listen %s: %v", addr, err)
+	}
 }

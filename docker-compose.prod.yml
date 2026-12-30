@@ -8,8 +8,8 @@ services:
     environment:
       TZ: Asia/Shanghai
 
-      APP_ENV: local
-      GIN_MODE: debug
+      APP_ENV: production
+      GIN_MODE: release
 
       DB_HOST: postgres
       DB_PORT: 5432

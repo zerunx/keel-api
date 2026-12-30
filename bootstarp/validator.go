@@ -3,5 +3,7 @@ package bootstrap
 import "nova-api/pkg/validator"
 
 func InitValidator() {
-	validator.Init()
+	if err := validator.Init(); err != nil {
+		panic(err)
+	}
 }

@@ -1,6 +1,14 @@
 package paginator
 
-import "context"
+import (
+	"context"
+	"errors"
+	"math"
+
+	"nova-api/pkg/validator"
+)
+
+const MaxSize = 100
 
 type Meta struct {
 	Total int `json:"total"`
@@ -23,6 +31,9 @@ func Paginate[Q Query[Q, T], T any](ctx context.Context, query Q, page, size int
 		size = 10
 	}
 
+	if size > MaxSize || page-1 > math.MaxInt/size {
+		return nil, nil, validator.NewRequestError(errors.New("invalid page or size (maximum size 100)"))
+	}
 	total, err := query.Count(ctx)
 	if err != nil {
 		return nil, nil, err

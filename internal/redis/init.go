@@ -13,7 +13,7 @@ var Redis *goredis.Client
 
 func Init() error {
 
-	Redis = goredis.NewClient(&goredis.Options{
+	client := goredis.NewClient(&goredis.Options{
 		Addr: fmt.Sprintf(
 			"%s:%d",
 			configs.Redis.Host,
@@ -23,5 +23,10 @@ func Init() error {
 		DB:       configs.Redis.DB,
 	})
 
-	return Redis.Ping(context.Background()).Err()
+	if err := client.Ping(context.Background()).Err(); err != nil {
+		_ = client.Close()
+		return err
+	}
+	Redis, Client = client, client
+	return nil
 }

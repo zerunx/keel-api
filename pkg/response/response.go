@@ -44,7 +44,7 @@ func Paginate(c *gin.Context, data interface{}, meta *paginator.Meta) {
 
 func Fail(c *gin.Context, err error) {
 	if err == nil {
-		Success(c, nil)
+		InternalServerError(c)
 		return
 	}
 
@@ -66,7 +66,10 @@ func Fail(c *gin.Context, err error) {
 		return
 	}
 
-	// system error
+	InternalServerError(c)
+}
+
+func InternalServerError(c *gin.Context) {
 	c.JSON(http.StatusInternalServerError, Resp{
 		Code:    http.StatusInternalServerError,
 		Message: "server error",
